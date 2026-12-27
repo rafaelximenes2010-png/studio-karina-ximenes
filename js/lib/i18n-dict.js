@@ -1013,4 +1013,8 @@ export const DICT = {
   "Azul céu": { en: "Sky blue", es: "Azul cielo" },
   "Serenidade": { en: "Serenity", es: "Serenidad" },
   "Azul marinho": { en: "Navy blue", es: "Azul marino" },
+  "Novidades": { en: "What's new", es: "Novedades" },
+  "Novidades: versão nova": { en: "What's new: new version", es: "Novedades: versión nueva" },
+  "O que mudou no app": { en: "What changed in the app", es: "Qué cambió en la app" },
+  "Você está na versão {v}.": { en: "You are on version {v}.", es: "Estás en la versión {v}." },
 };

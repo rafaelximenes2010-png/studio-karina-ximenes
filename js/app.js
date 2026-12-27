@@ -4,9 +4,10 @@ import { startNavGuard } from './lib/navguard.js';
 import { t, setLang } from './lib/i18n.js';
 import { prefs, db } from './lib/store.js';
 import { generateMonth, monthsAhead } from './lib/plan.js';
-import { I, $, $$, toast, refresh } from './ui.js';
+import { I, $, $$, toast, refresh, sheet } from './ui.js';
+import { esc } from './lib/util.js';
 
-export const VERSION = '2.2.0';
+export const VERSION = '2.3.0';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),
@@ -33,10 +34,31 @@ export function paintChrome() {
   const labels = { inicio: [t('Início'), I.home], criar: [t('Criar'), I.plus], biblioteca: [t('Biblioteca'), I.library], agenda: [t('Agenda'), I.calendar], perfil: [t('Perfil'), I.user] };
   for (const a of $$('.bottomnav a')) { const [l, ic] = labels[a.dataset.nav]; a.innerHTML = `${ic}<span>${l}</span>`; }
   $('#btn-back').innerHTML = I.back; $('#btn-back').setAttribute('aria-label', t('Voltar'));
+  paintBell();
   $('#btn-search').innerHTML = I.search; $('#btn-search').setAttribute('aria-label', t('Buscar'));
   $('.bottomnav').setAttribute('aria-label', t('Navegação principal'));
   $('#frank-fab').innerHTML = `<span class="av">${I.sparkle}</span><span>Frankie<small>${t('assistente')}</small></span>`;
   $('#frank-fab').setAttribute('aria-label', t('Frankie, assistente de conteúdo'));
+}
+
+// Sino de novidades: bolinha enquanto a versão atual não foi vista; ao tocar, mostra o histórico (js/lib/novidades.js)
+export function paintBell() {
+  const b = $('#btn-news'); if (!b) return;
+  const nova = prefs.get().novidadesVistas !== VERSION;
+  b.innerHTML = `${I.bell}${nova ? '<span class="bell-dot" aria-hidden="true"></span>' : ''}`;
+  b.classList.toggle('has-new', nova);
+  b.setAttribute('aria-label', nova ? t('Novidades: versão nova') : t('Novidades'));
+}
+export async function openNews() {
+  const { NOVIDADES } = await import('./lib/novidades.js');
+  const visto = prefs.get().novidadesVistas;
+  const ate = NOVIDADES.findIndex((n) => n.v === visto); // versões depois da última vista ganham o selo Nova
+  const card = (n, i) => `<article class="news-it${n.v === VERSION ? ' atual' : ''}">
+    <header><b>${esc(t('Versão'))} ${esc(n.v)}</b><span class="xs muted">${esc(n.date)}</span>${(ate === -1 ? n.v === VERSION : i < ate) ? `<span class="badge new">${esc(t('Nova'))}</span>` : ''}</header>
+    <h3>${esc(n.title)}</h3><ul>${n.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></article>`;
+  sheet(`<div class="news"><div class="eyebrow">${esc(t('Novidades'))}</div><h2>${esc(t('O que mudou no app'))}</h2>
+    <p class="small muted">${esc(t('Você está na versão {v}.', { v: VERSION }))}</p>${NOVIDADES.slice(0, 6).map(card).join('')}</div>`, { label: t('Novidades') });
+  prefs.set({ novidadesVistas: VERSION }); paintBell();
 }
 
 let cleanup = null; let renderToken = 0;
@@ -140,6 +162,7 @@ async function boot() {
   if (lock.isLocked()) await lock.lockScreen();
   enablePullBack();
   $('#btn-back').onclick = () => (history.length > 1 ? history.back() : (location.hash = '#/'));
+  $('#btn-news').onclick = () => openNews().catch(console.error);
   $('#btn-search').onclick = () => import('./modules/home.js').then((m) => m.openSearch());
   await loadCustomPhrases().catch(console.error);
   await reviseStored().catch(console.error);

@@ -31,6 +31,7 @@ export const I = {
   user: P('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
   back: P('<path d="M15 5l-7 7 7 7"/>'),
   close: P('<path d="M6 6l12 12M18 6 6 18"/>'),
+  bell: P('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
   search: P('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
   text: P('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
   image: P('<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'),
