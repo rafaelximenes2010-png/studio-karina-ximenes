@@ -1,11 +1,12 @@
 // Studio Karina Ximenes — inicialização e roteamento
 import { enablePullBack } from './lib/navigation.js';
+import { startNavGuard } from './lib/navguard.js';
 import { t, setLang } from './lib/i18n.js';
 import { prefs, db } from './lib/store.js';
 import { generateMonth, monthsAhead } from './lib/plan.js';
 import { I, $, $$, toast, refresh } from './ui.js';
 
-export const VERSION = '2.1.3';
+export const VERSION = '2.1.4';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),
@@ -111,6 +112,7 @@ async function boot() {
   setLang(p.lang); applyTheme(p.theme);
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme());
   paintChrome(); opening();
+  startNavGuard(); // a barra de baixo fica sempre presa no rodapé (REGRAS.md)
   const lock = await import('./modules/lock.js');
   if (lock.isLocked()) await lock.lockScreen();
   enablePullBack();

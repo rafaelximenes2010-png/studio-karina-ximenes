@@ -25,6 +25,9 @@ Instale no iPhone: Safari → Compartilhar → *Adicionar à Tela de Início*.
 - Toda arte exportada leva a logomarca: se a camada for removida, uma assinatura com a logo é aplicada automaticamente.
 - Paleta: verde profundo `#435B49`, sálvia `#91A595`, creme `#F5EEE2`, dourado `#A8834F`, grafite `#33382F`. Fontes: Cormorant Garamond e Inter (OFL).
 
+## Regras fixas
+- **A barra de navegação fica sempre presa embaixo**, em todas as telas e no iPhone. Detalhes e o auditor que confere isso a cada push: [`REGRAS.md`](REGRAS.md).
+
 ## Arquitetura
 - HTML/CSS/JavaScript modular (ES modules), **sem etapa de build** — publicação direta no GitHub Pages; avaliado React/TypeScript/Vite e mantido JS puro para simplificar manutenção e deploy (a separação em `js/lib` puro + `js/modules` de interface permite migrar no futuro).
 - Dados locais no aparelho (IndexedDB), backup/importação em JSON. Sem contas nem servidor próprio por enquanto.
@@ -35,6 +38,7 @@ Instale no iPhone: Safari → Compartilhar → *Adicionar à Tela de Início*.
 ```bash
 python3 -m http.server 8080          # servir localmente
 npm test                             # testes unitários (21)
+node scripts/check-nav.mjs           # auditor da barra de navegação (sempre presa embaixo)
 node scripts/check-pwa.mjs           # manifesto, ícones, SW
 python3 scripts/check_brand.py       # ícones derivados da logo original
 npm install && npx playwright install chromium && npm run e2e   # teste no navegador (24 etapas)

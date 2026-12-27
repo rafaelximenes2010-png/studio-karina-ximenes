@@ -60,7 +60,7 @@ a { color: var(--primary); }
 @keyframes open-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Estrutura ---------- */
-.topbar { position: sticky; top: 0; z-index: 40; height: calc(var(--top-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--s4) 0; display: flex; align-items: center; gap: var(--s3); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 0; z-index: 40; translate: 0 var(--kx-dy-top, 0px); height: calc(var(--top-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--s4) 0; display: flex; align-items: center; gap: var(--s3); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
 .topbar .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-width: 0; flex: 1; }
 .topbar .brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--gold); }
 .topbar .brand b { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.1; }
@@ -70,7 +70,10 @@ body.sub .topbar .back { display: inline-flex; }
 main#view { max-width: 1080px; margin: 0 auto; padding: var(--s4) var(--s4) calc(var(--nav-h) + var(--s7) + env(safe-area-inset-bottom)); min-height: 70vh; }
 body.editor-mode main#view { max-width: none; padding: 0; }
 
-.bottomnav { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+/* REGRA FIXA: a barra de navegação fica SEMPRE presa no rodapé da tela (ver REGRAS.md).
+   Ela é filha direta do <body>; nada acima dela pode ter transform/filter/contain/will-change.
+   --kx-dy-bottom é a correção do guardião (js/lib/navguard.js) para o defeito de tela do iPhone. */
+.bottomnav { position: fixed !important; z-index: 50; left: 0; right: 0; bottom: 0; top: auto !important; translate: 0 var(--kx-dy-bottom, 0px); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
 .bottomnav a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; text-decoration: none; color: var(--text-3); font-size: 11px; font-weight: 600; min-height: 52px; justify-content: center; }
 .bottomnav a svg { width: 24px; height: 24px; }
 .bottomnav a[aria-current='page'] { color: var(--primary); background: var(--surface-3); }
@@ -176,7 +179,7 @@ input[type=range] { width: 100%; accent-color: var(--primary); }
 .sheet.closing { transition: transform .22s ease; }
 @media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 24px; } }
 @keyframes fade { from { opacity: 0; } } @keyframes up { from { transform: translateY(40px); opacity: .6; } }
-#toast { position: fixed; z-index: 300; left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--graphite); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-2); width: max-content; max-width: calc(100vw - 32px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+#toast { position: fixed; z-index: 300; translate: 0 var(--kx-dy-bottom, 0px); left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--graphite); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-2); width: max-content; max-width: calc(100vw - 32px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 .notice { padding: 12px 14px; border-radius: var(--r-md); background: #F4ECDD; color: #5E4A2A; font-size: 14px; border-left: 4px solid var(--gold); }
 :root[data-theme='dark'] .notice { background: #2E2A20; color: #E6D5B5; }
@@ -300,7 +303,7 @@ details.fold > div { padding-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 /* ---------- Frankie — assistente ---------- */
-#frank-fab { position: fixed; z-index: 45; right: 16px; bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px 0 6px; border-radius: 999px; background: linear-gradient(135deg, var(--green), #2F4535); color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 10px 28px rgba(47,69,53,.35); }
+#frank-fab { position: fixed; z-index: 45; translate: 0 var(--kx-dy-bottom, 0px); right: 16px; bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px 0 6px; border-radius: 999px; background: linear-gradient(135deg, var(--green), #2F4535); color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 10px 28px rgba(47,69,53,.35); }
 #frank-fab .av { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; }
 #frank-fab .av svg { width: 22px; height: 22px; color: #fff; }
 #frank-fab small { display: block; font-size: 10px; font-weight: 500; opacity: .8; line-height: 1; }
@@ -308,7 +311,7 @@ body.editor-mode #frank-fab, body.on-frank #frank-fab { display: none; }
 @media (min-width: 900px) { #frank-fab { bottom: 28px; right: 28px; } }
 /* No Início do celular o Frankie fica no topo, ao lado da busca, para não cobrir os banners */
 @media (max-width: 899px) {
-  body.on-home #frank-fab { top: calc(env(safe-area-inset-top) + 11px); bottom: auto; right: 62px; height: 38px; padding: 0 12px 0 4px; font-size: 14px; box-shadow: none; }
+  body.on-home #frank-fab { top: calc(env(safe-area-inset-top) + 11px); bottom: auto; translate: 0 var(--kx-dy-top, 0px); right: 62px; height: 38px; padding: 0 12px 0 4px; font-size: 14px; box-shadow: none; }
   body.on-home #frank-fab .av { width: 30px; height: 30px; }
   body.on-home #frank-fab .av svg { width: 19px; height: 19px; }
   body.on-home #frank-fab small { display: none; }
