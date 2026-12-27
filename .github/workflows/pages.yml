@@ -31,7 +31,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python -m pip install --quiet pillow
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Verificar segredos expostos
         run: |
           if grep -RInE "(sk-ant-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----)" --exclude-dir=node_modules --exclude-dir=.git . ; then
@@ -39,6 +39,8 @@ jobs:
           echo "Nenhum segredo encontrado"
       - name: Testes unitários
         run: npm test
+      - name: Auditor da barra de navegação — código (sempre presa embaixo)
+        run: node scripts/check-nav.mjs
       - name: Verificar PWA (manifesto, ícones, service worker)
         run: node scripts/check-pwa.mjs
       - name: Verificar ícones derivados da logomarca original
@@ -48,6 +50,11 @@ jobs:
           python -m http.server 8080 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
           sleep 2
           npm run e2e
+      - name: Auditor da barra de navegação — iPhone 13 em Chromium e WebKit (Safari)
+        run: |
+          python -m http.server 8081 --bind 127.0.0.1 > /tmp/server2.log 2>&1 &
+          sleep 2
+          BASE_URL=http://127.0.0.1:8081/ npm run audit:barra
       - name: Guardar evidências
         if: always()
         uses: actions/upload-artifact@v4
