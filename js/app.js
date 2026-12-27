@@ -3,9 +3,9 @@ import { enablePullBack } from './lib/navigation.js';
 import { t, setLang } from './lib/i18n.js';
 import { prefs, db } from './lib/store.js';
 import { generateMonth, monthsAhead } from './lib/plan.js';
-import { I, $, $$, toast } from './ui.js';
+import { I, $, $$, toast, refresh } from './ui.js';
 
-export const VERSION = '2.1.1';
+export const VERSION = '2.1.2';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),
@@ -118,7 +118,13 @@ async function boot() {
   await loadCustomPhrases().catch(console.error);
   window.addEventListener('hashchange', route);
   await route();
-  ensurePlan().then((n) => { if (n && !location.hash.includes('editor')) toast(t('{n} artes programadas para os próximos meses', { n })); }).catch(console.error);
+  ensurePlan().then((n) => {
+    if (!n || location.hash.includes('editor')) return;
+    toast(t('{n} artes programadas para os próximos meses', { n }));
+    // a tela já aberta (Início ou Agenda) foi desenhada antes da programação: redesenha para mostrar as artes novas
+    const r = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || '';
+    if (r === '' || r === 'agenda') refresh();
+  }).catch(console.error);
   if ('serviceWorker' in navigator) {
     // Versão nova publicada: troca tudo de uma vez e recarrega uma única vez (sem misturar arquivos antigos e novos)
     const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
