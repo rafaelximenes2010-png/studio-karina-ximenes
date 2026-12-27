@@ -1,6 +1,6 @@
 // Service worker — offline e cache versionado. BUILD é gerado pelo conteúdo (scripts/gen_sw.py): cada publicação troca o cache inteiro.
-const VERSION = '2.1.2';
-const BUILD = '19bc67cac5';
+const VERSION = '2.1.3';
+const BUILD = '6fdd35e36d';
 const CACHE = 'studio-karina-' + VERSION + '-' + BUILD;
 const CORE = [
  "./",

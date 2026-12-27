@@ -3,9 +3,11 @@ import { db, prefs } from '../lib/store.js';
 import { esc, isoDate, fmtDate } from '../lib/util.js';
 import { PHRASES, CATEGORIES } from '../lib/content.js';
 import { allArts } from '../lib/templates.js';
-import { I, artCard, sheet, $, $$, lazyThumbs, drawSpecThumb, statusLabel, toast } from '../ui.js';
+import { I, artCard, sheet, $, $$, lazyThumbs, drawSpecThumb, statusLabel } from '../ui.js';
 import { openSpec, projectList, projectStrip, docStrip, wireProjectThumbs } from './shared.js';
 import { weeklyArts, weekKey, frankieWeekly } from '../lib/weekly.js';
+
+let newBatch = ''; // semana com aviso de lote novo: continua visível se a tela for redesenhada
 
 function greeting() {
   const h = new Date().getHours();
@@ -72,7 +74,15 @@ export async function render(view) {
   // Aviso de lote novo (1x por semana) e frases inéditas do Frankie (IA) quando ligado
   try {
     const wk = weekKey();
-    if (localStorage.getItem('sk-ultima-semana') && localStorage.getItem('sk-ultima-semana') !== wk) setTimeout(() => toast(t('✨ 12 artes novas chegaram nesta semana!'), 4500), 1200);
+    const last = localStorage.getItem('sk-ultima-semana');
+    if (last && last !== wk) newBatch = wk;
+    if (newBatch === wk) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'new-batch';
+      b.innerHTML = `<span>${t('✨ 12 artes novas chegaram nesta semana!')}</span><i aria-hidden="true">↓</i>`;
+      b.onclick = () => $('#weekly', view).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('.vg-banner', view).before(b);
+    }
     localStorage.setItem('sk-ultima-semana', wk);
   } catch { /* armazenamento indisponível */ }
   import('./ai.js').then(async (ai) => {

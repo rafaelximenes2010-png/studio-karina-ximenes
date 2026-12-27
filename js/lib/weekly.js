@@ -49,7 +49,7 @@ export async function frankieWeekly(callAI, endpointOk) {
   try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c) return c; } catch { /* sem cache */ }
   if (!endpointOk) return [];
   try {
-    const txt = await callAI({ task: 'livre', tone: 'acolhedor', network: 'Instagram', text: 'Crie 6 frases curtas e originais (até 150 caracteres cada) para posts desta semana, sobre logoterapia, fé cristã reformada, cuidado emocional e recomeços. Responda SOMENTE com um JSON: ["frase 1", "frase 2", ...]' });
+    const txt = await callAI({ task: 'livre', tone: 'acolhedor', network: 'Instagram', text: 'Crie 6 frases curtas e originais (até 150 caracteres cada) para posts desta semana, em tom filosófico e de base cristã reformada: Deus como ponto de partida e Cristo como centro. Varie os temas: identidade, verdade, descanso, sofrimento, esperança e recomeços. Quando houver base bíblica direta, termine com a referência entre parênteses. Responda SOMENTE com um JSON: ["frase 1", "frase 2", ...]' });
     const arr = JSON.parse(String(txt).match(/\[[\s\S]*\]/)?.[0] || '[]').filter((x) => typeof x === 'string' && x.length > 15 && x.length < 220).slice(0, 6);
     const list = arr.map((text, i) => ({ id: `fk-${weekKey()}-${i}`, cat: 'reflexoes', text, generated: true, frankie: true }));
     for (const old of Object.keys(localStorage)) if (old.startsWith('sk-frankie-semana-') && old !== k) localStorage.removeItem(old);

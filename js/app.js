@@ -5,7 +5,7 @@ import { prefs, db } from './lib/store.js';
 import { generateMonth, monthsAhead } from './lib/plan.js';
 import { I, $, $$, toast, refresh } from './ui.js';
 
-export const VERSION = '2.1.2';
+export const VERSION = '2.1.3';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),
@@ -50,6 +50,7 @@ async function route() {
   cleanup = null;
   document.body.classList.toggle('sub', key !== '');
   document.body.classList.remove('editor-mode');
+  document.body.classList.toggle('on-home', key === '');
   document.body.classList.toggle('on-frank', key === 'textos' || key === 'rapido');
   $$('.bottomnav a').forEach((a) => (a.dataset.nav === NAV_OF[key] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   try {

@@ -176,7 +176,7 @@ input[type=range] { width: 100%; accent-color: var(--primary); }
 .sheet.closing { transition: transform .22s ease; }
 @media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 24px; } }
 @keyframes fade { from { opacity: 0; } } @keyframes up { from { transform: translateY(40px); opacity: .6; } }
-#toast { position: fixed; z-index: 300; left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--graphite); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-2); max-width: calc(100vw - 32px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+#toast { position: fixed; z-index: 300; left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--graphite); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-2); width: max-content; max-width: calc(100vw - 32px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 .notice { padding: 12px 14px; border-radius: var(--r-md); background: #F4ECDD; color: #5E4A2A; font-size: 14px; border-left: 4px solid var(--gold); }
 :root[data-theme='dark'] .notice { background: #2E2A20; color: #E6D5B5; }
@@ -306,6 +306,14 @@ details.fold > div { padding-bottom: 14px; }
 #frank-fab small { display: block; font-size: 10px; font-weight: 500; opacity: .8; line-height: 1; }
 body.editor-mode #frank-fab, body.on-frank #frank-fab { display: none; }
 @media (min-width: 900px) { #frank-fab { bottom: 28px; right: 28px; } }
+/* No Início do celular o Frankie fica no topo, ao lado da busca, para não cobrir os banners */
+@media (max-width: 899px) {
+  body.on-home #frank-fab { top: calc(env(safe-area-inset-top) + 11px); bottom: auto; right: 62px; height: 38px; padding: 0 12px 0 4px; font-size: 14px; box-shadow: none; }
+  body.on-home #frank-fab .av { width: 30px; height: 30px; }
+  body.on-home #frank-fab .av svg { width: 19px; height: 19px; }
+  body.on-home #frank-fab small { display: none; }
+}
+@media (max-width: 379px) { .hero.centered::after { display: none !important; } body.on-home #frank-fab { padding: 0 4px; } body.on-home #frank-fab > span:last-child { display: none; } }
 .frank-head { display: flex; gap: 14px; align-items: center; }
 .frank-head .av { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--green), var(--gold)); display: grid; place-items: center; color: #fff; flex: none; box-shadow: var(--shadow-1); }
 .frank-head .av svg { width: 32px; height: 32px; }
@@ -477,7 +485,10 @@ canvas.tap-zoom { cursor: zoom-in; }
 .hero.centered .hq { flex-direction: column; justify-content: center; gap: 8px; min-height: 96px; text-align: center; padding: 14px 8px; }
 .hero.centered .hq b { font-size: 16px; }
 .hero.centered .row { justify-content: center; flex-wrap: wrap; gap: 8px; }
-.hero.centered::after { right: -140px; top: -150px; }
+.hero.centered::after { right: -55px; top: -55px; width: 110px; height: 110px; } /* só o canto: não cruza o texto */
+/* Aviso de lote novo: fica no fluxo da página, sem cobrir nada */
+.new-batch { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 14px; padding: 11px 16px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.new-batch i { font-style: normal; color: var(--accent-text); }
 /* Vanguarda */
 .vg-banner { position: relative; display: grid; gap: 2px; margin: 14px 0 4px; padding: 18px 54px 18px 20px; border-radius: 24px; color: #fff; text-decoration: none; overflow: hidden;
   background: radial-gradient(120% 140% at 0% 0%, #6A4E98 0%, transparent 55%), radial-gradient(120% 140% at 100% 100%, #A8834F 0%, transparent 55%), #1E2420; box-shadow: 0 10px 28px #1E242040; }
