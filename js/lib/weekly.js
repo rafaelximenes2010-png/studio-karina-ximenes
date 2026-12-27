@@ -2,6 +2,7 @@
 // Determinístico por semana (mesmo lote no dia todo, outro na semana seguinte), sem depender de internet.
 import { PHRASES } from './content.js';
 import { VANGUARDA, STYLES, PALETTES } from './templates.js';
+import { FILTRO_PROMPT, passaNoFiltro } from './filtro.js';
 
 /** Semana ISO no formato 2026-W47 */
 export function weekKey(d = new Date()) {
@@ -45,12 +46,12 @@ function pickIds(wk, pool, n) {
 
 /** Frases novas do Frankie (IA) para a semana, guardadas no aparelho */
 export async function frankieWeekly(callAI, endpointOk) {
-  const k = 'sk-frankie-semana-' + weekKey();
+  const k = 'sk-frankie-semana-' + weekKey() + '-f1'; // -f1: lote refeito com o filtro dos pensadores
   try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c) return c; } catch { /* sem cache */ }
   if (!endpointOk) return [];
   try {
-    const txt = await callAI({ task: 'livre', tone: 'acolhedor', network: 'Instagram', text: 'Crie 6 frases curtas e originais (até 150 caracteres cada) para posts desta semana, em tom filosófico e de base cristã reformada: Deus como ponto de partida e Cristo como centro. Varie os temas: identidade, verdade, descanso, sofrimento, esperança e recomeços. Quando houver base bíblica direta, termine com a referência entre parênteses. Responda SOMENTE com um JSON: ["frase 1", "frase 2", ...]' });
-    const arr = JSON.parse(String(txt).match(/\[[\s\S]*\]/)?.[0] || '[]').filter((x) => typeof x === 'string' && x.length > 15 && x.length < 220).slice(0, 6);
+    const txt = await callAI({ task: 'livre', tone: 'acolhedor', network: 'Instagram', text: 'Crie 6 frases curtas e originais (até 150 caracteres cada) para posts desta semana, em tom filosófico e de base cristã reformada: Deus como ponto de partida e Cristo como centro. Varie os temas: identidade, verdade, descanso, sofrimento, esperança e recomeços. Quando houver base bíblica direta, termine com a referência entre parênteses. Responda SOMENTE com um JSON: ["frase 1", "frase 2", ...]\n\n' + FILTRO_PROMPT });
+    const arr = JSON.parse(String(txt).match(/\[[\s\S]*\]/)?.[0] || '[]').filter((x) => typeof x === 'string' && x.length > 15 && x.length < 220 && passaNoFiltro(x)).slice(0, 6);
     const list = arr.map((text, i) => ({ id: `fk-${weekKey()}-${i}`, cat: 'reflexoes', text, generated: true, frankie: true }));
     for (const old of Object.keys(localStorage)) if (old.startsWith('sk-frankie-semana-') && old !== k) localStorage.removeItem(old);
     localStorage.setItem(k, JSON.stringify(list));

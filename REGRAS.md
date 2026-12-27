@@ -17,3 +17,7 @@ Como isso é garantido:
   3. `npm run audit:barra` abre o app como iPhone 13 (390 px de largura) no Chromium e no WebKit (motor do Safari), entra em cada tela, rola até o fim e confere a cada passo que a barra termina no rodapé, que nada a cobre e que ela continua no `<body>`. Depois simula o defeito do iPhone e confere a correção. Prints ficam nas evidências do Actions (`barra-*.png`).
 
 Ao criar uma tela nova, acrescente o endereço dela em `SCREENS` de `tests/e2e/nav-audit.mjs`.
+
+## 2. Frases automáticas passam pelo filtro dos pensadores
+
+Toda frase que o app gera ou programa sozinho (banco de frases, programação dos meses, semana temática, lote de segunda-feira, modo sem IA e Frankie) passa pelo filtro de Schaeffer, Heschel, Frankl e Van Til descrito em [FILTRO.md](FILTRO.md). `npm test` roda `tests/filtro.test.mjs` e reprova autoajuda vazia, positividade tóxica, relativismo, culto ao eu, promessas terapêuticas, citações inventadas e frases repetidas.

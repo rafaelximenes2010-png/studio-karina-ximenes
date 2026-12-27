@@ -6,7 +6,7 @@ import { prefs, db } from './lib/store.js';
 import { generateMonth, monthsAhead } from './lib/plan.js';
 import { I, $, $$, toast, refresh } from './ui.js';
 
-export const VERSION = '2.1.4';
+export const VERSION = '2.2.0';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),
@@ -102,6 +102,29 @@ function opening() {
   setTimeout(() => el.remove(), 2600);
 }
 
+// Filtro dos pensadores (FILTRO.md): artes já programadas no aparelho cuja frase foi trocada recebem
+// o texto novo na legenda e no título. Só troca o texto antigo exato, então nada escrito pela Karina muda.
+export async function reviseStored() {
+  if ((prefs.get().filtroVersao || 0) >= 1) return 0;
+  const { REVISADAS, phraseById } = await import('./lib/content.js');
+  let n = 0;
+  for (const post of await db.all('posts')) {
+    let changed = false;
+    for (const id of [post.art?.phraseId, ...(post.art?.phraseIds || [])]) {
+      const old = id && REVISADAS[id]; const nova = old && phraseById(id)?.text;
+      if (!nova) continue;
+      if (post.caption?.includes(old)) { post.caption = post.caption.split(old).join(nova); changed = true; }
+      for (const L of [70, 60]) {
+        const o = old.slice(0, L);
+        if (post.title?.endsWith(o)) { post.title = post.title.slice(0, -o.length) + nova.slice(0, L); changed = true; break; }
+      }
+    }
+    if (changed) { await db.put('posts', post); n++; }
+  }
+  prefs.set({ filtroVersao: 1 });
+  return n;
+}
+
 export async function loadCustomPhrases() {
   const { registerCustomPhrases } = await import('./lib/content.js');
   registerCustomPhrases(await db.all('phrases'));
@@ -119,6 +142,7 @@ async function boot() {
   $('#btn-back').onclick = () => (history.length > 1 ? history.back() : (location.hash = '#/'));
   $('#btn-search').onclick = () => import('./modules/home.js').then((m) => m.openSearch());
   await loadCustomPhrases().catch(console.error);
+  await reviseStored().catch(console.error);
   window.addEventListener('hashchange', route);
   await route();
   ensurePlan().then((n) => {

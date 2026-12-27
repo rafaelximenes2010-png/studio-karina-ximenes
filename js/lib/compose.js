@@ -1,4 +1,5 @@
 // Gerador de frases e textos a partir de um tema livre (funciona sem internet e sem IA).
+// Todas as fórmulas passam pelo filtro dos pensadores (FILTRO.md); o teste tests/filtro.test.mjs confere.
 // A base é a mesma do Studio: Logoterapia, fé cristã reformada, EMDR e cuidado emocional.
 import { CATEGORIES } from './content.js';
 
@@ -74,7 +75,8 @@ const POSITIVE = [
   (g) => `Que ${g.o} ${g.plural ? 'sejam' : 'seja'} um convite a desacelerar e respirar.`,
   (g) => `Cuidar da alma também é parar para contemplar ${g.o}.`,
   (g) => `${g.O} também ${g.plural ? 'falam' : 'fala'} da graça que nos sustenta todos os dias.`,
-  (g) => `Gratidão é perceber ${g.o} que já ${g.plural ? 'estavam' : 'estava'} ali.`,
+  (g) => `Gratidão é perceber ${g.o} como dádiva que já ${g.plural ? 'estavam' : 'estava'} ali.`,
+  (g) => `Há algo de sagrado escondido no comum, até ${g.no}. Perceber isso também é uma forma de oração.`,
   (g) => `Pequenos momentos, como ${g.o}, também cuidam da saúde emocional.`,
   (g) => `Quando a vida pesa, lembrar ${g.do} ajuda a reencontrar leveza.`,
   (g) => `Que ${g.o} de hoje aqueça o que anda cansado em você.`,
@@ -112,9 +114,9 @@ const BY_CAT = {
     (g) => `Você não é ${g.o} que sente. Você é quem pode cuidar dela com gentileza.`.replace(' dela', g.fem ? (g.plural ? ' delas' : ' dela') : (g.plural ? ' deles' : ' dele')),
   ],
   reflexoes: [
-    (g) => `Hoje, permita-se pensar ${g.no} com mais gentileza.`,
+    (g) => `Hoje, pense ${g.no} com verdade e com graça.`,
     (g) => `${g.O} ${g.plural ? 'ensinam' : 'ensina'} quando a gente para para escutar.`,
-    (g) => `Talvez ${g.o} ${g.plural ? 'sejam' : 'seja'} um convite a desacelerar e olhar para dentro.`,
+    (g) => `Talvez ${g.o} ${g.plural ? 'sejam' : 'seja'} um convite a desacelerar e perguntar o que a vida está pedindo de você.`,
   ],
 };
 
