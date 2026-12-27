@@ -2,10 +2,10 @@
 import { enablePullBack } from './lib/navigation.js';
 import { t, setLang } from './lib/i18n.js';
 import { prefs, db } from './lib/store.js';
-import { generateMonth, monthsAhead } from './lib/plan.js';
+import { generateMonth, monthsAhead, renewAutoPosts } from './lib/plan.js';
 import { I, $, $$, toast, refresh } from './ui.js';
 
-export const VERSION = '2.1.3';
+export const VERSION = '2.2.0';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),
@@ -74,8 +74,11 @@ async function route() {
 /** Programação automática (estilo SOLA): mantém os próximos meses com artes programadas */
 export async function ensurePlan({ force = false, months = prefs.get().planMonths || 3 } = {}) {
   const p = prefs.get(); if (p.autoPlan === false && !force) return 0;
-  const done = new Set(p.plannedMonths || []); let added = 0;
+  const done = new Set(p.plannedMonths || []); let added = 0; let renewed = 0;
   const all = await db.all('posts');
+  for (const post of renewAutoPosts(all, { days: p.planDays || [1, 3, 5], signature: (await import('./ui.js')).signature() })) {
+    await db.put('posts', post); all[all.findIndex((x) => x.id === post.id)] = post; renewed++;
+  }
   const existing = new Set(all.map((x) => x.id));
   const used = new Set(all.map((x) => x.art?.phraseId).filter(Boolean));
   for (const [y, m] of monthsAhead(new Date(), months)) {
@@ -88,7 +91,7 @@ export async function ensurePlan({ force = false, months = prefs.get().planMonth
     done.add(key);
   }
   prefs.set({ plannedMonths: [...done] });
-  return added;
+  return added + renewed;
 }
 
 function opening() {

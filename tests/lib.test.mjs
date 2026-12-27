@@ -9,7 +9,7 @@ import { buildDocx } from '../js/lib/docx.js';
 import { jpegsToPdf } from '../js/lib/pdf.js';
 import { allArts, OFFICIAL, PALETTES, buildPages, LAYOUTS, remake } from '../js/lib/templates.js';
 import { PHRASES, CATEGORIES, captionFor, registerCustomPhrases, phraseById } from '../js/lib/content.js';
-import { generateMonth, generateThemeWeek, monthsAhead } from '../js/lib/plan.js';
+import { generateMonth, generateThemeWeek, monthsAhead, renewAutoPosts } from '../js/lib/plan.js';
 import { FORMATS, contrast, hasBrand } from '../js/lib/render.js';
 import { buildICS } from '../js/lib/ics.js';
 import { debounce } from '../js/lib/util.js';
@@ -71,7 +71,7 @@ test('conteúdo: ids únicos, sem promessa de cura, CVV nas campanhas de preven�
 });
 test('legenda inclui assinatura e hashtags', () => {
   const c = captionFor(PHRASES[0], { signature: 'Karina Ximenes | Psicóloga' });
-  assert.match(c, /Karina Ximenes \| Psicóloga/); assert.match(c, /#psicologia/);
+  assert.match(c, /Karina Ximenes \| Psicóloga/); assert.match(c, /#fécristã/); assert.match(c, /cf\. Romanos 14:8/);
 });
 
 test('templates: 30 oficiais, centenas de artes, todas com a logomarca em todos os formatos', () => {
@@ -116,6 +116,23 @@ test('reflexões da Karina entram com prioridade', () => {
   assert.ok(generateMonth(2027, 5).some((p) => p.art.phraseId === 'minha-teste'));
   assert.ok(buildPages({ phraseId: 'minha-teste', layout: 'minimal', palette: 'creme', format: 'story' }).length === 1);
   registerCustomPhrases([]); assert.equal(phraseById('minha-teste'), undefined);
+});
+test('base cristã reformada: toda publicação automática e do lote semanal tem referência bíblica e não mistura EMDR/divulgação', async () => {
+  const { weeklyArts } = await import('../js/lib/weekly.js');
+  const REF = /cf\. (\d )?[A-ZÊ][a-zà-ú]+ \d+:\d+/;
+  for (const p of PHRASES.filter((x) => !['emdr', 'divulgacao'].includes(x.cat))) assert.match(p.credit || '', REF, p.id);
+  for (const p of PHRASES.filter((x) => ['emdr', 'divulgacao'].includes(x.cat))) assert.doesNotMatch(captionFor(p), /cf\. |Cristo|Deus/, p.id);
+  for (const [y, m] of monthsAhead(new Date(2027, 0, 1), 12)) for (const p of generateMonth(y, m)) { assert.match(p.caption, REF, p.id); assert.ok(!['emdr', 'divulgacao'].includes(phraseById(p.art.phraseId).cat)); }
+  for (const a of weeklyArts(12)) assert.match(phraseById(a.phraseId).credit, REF);
+});
+test('textos antigos: continuam abrindo, e só publicações automáticas sem edição são renovadas', () => {
+  const old = phraseById('reflexoes-001'); assert.ok(old?.legacy); assert.ok(!PHRASES.includes(old));
+  const mk = (o) => ({ id: 'auto-2027-03-03', auto: true, status: 'ideia', date: '2027-03-03', title: 'x', caption: captionFor(old, { signature: 'Outra assinatura' }), art: { phraseId: old.id, layout: 'minimal', palette: 'creme', format: 'portrait' }, history: [], ...o });
+  const run = (o) => renewAutoPosts([mk(o)], { today: '2027-03-01', days: [1, 3, 5] });
+  const [n] = run(); assert.equal(n.date, '2027-03-03'); assert.ok(!phraseById(n.art.phraseId).legacy); assert.match(n.caption, /cf\. /);
+  assert.equal(renewAutoPosts([mk({})], { today: '2027-03-01', days: [2] }).length, 1, 'dias de publicação alterados');
+  for (const o of [{ status: 'aprovado' }, { projectId: 'p1' }, { auto: false }, { date: '2027-02-01' }, { caption: mk({}).caption + ' editado' }, { caption: mk({}).caption.replace('pausa', 'parada') }]) assert.equal(run(o).length, 0, JSON.stringify(o).slice(0, 60));
+  assert.equal(renewAutoPosts([n], { today: '2027-03-01' }).length, 0, 'não renova duas vezes');
 });
 test('semana temática: mesmo tema e paleta, carrossel de abertura', () => {
   const w = generateThemeWeek('logoterapia', { start: new Date(2027, 1, 1), stories: true });

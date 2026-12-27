@@ -1,14 +1,14 @@
 // Programação editorial automática (mesmo raciocínio do SOLA): para cada mês, distribui artes
 // novas nos dias de publicação, priorizando campanhas e datas do mês, sem repetir frases
 // até esgotar o banco de cada tema.
-import { PHRASES, CATEGORIES, captionFor } from './content.js';
+import { PHRASES, CATEGORIES, captionFor, phraseById, isOriginalCaption } from './content.js';
 import { PALETTES, layoutsFor } from './templates.js';
 import { isoDate } from './util.js';
 
 const PAL_KEYS = Object.keys(PALETTES);
-// Rotação de temas (equilíbrio entre reflexão, educação e divulgação)
-// Base da Karina: Logoterapia + fé cristã reformada + EMDR + cuidado com pessoas (maior peso)
-export const ROTATION = ['logoterapia', 'espiritualidade', 'reflexoes', 'emdr', 'psicoeducacao', 'logoterapia', 'emocional', 'espiritualidade', 'relacoes', 'neuro', 'logoterapia', 'divulgacao', 'espiritualidade', 'emdr'];
+// Rotação de temas: toda a programação automática segue a base cristã reformada.
+// EMDR e divulgação profissional não entram sozinhos; a Karina escolhe quando publicar.
+export const ROTATION = ['espiritualidade', 'reflexoes', 'logoterapia', 'emocional', 'relacoes', 'espiritualidade', 'psicoeducacao', 'reflexoes', 'neuro', 'logoterapia', 'espiritualidade', 'emocional', 'relacoes', 'reflexoes'];
 
 /** n-ésimo dia da semana do mês (weekday 0=domingo) */
 export function nthWeekday(year, month, weekday, n) {
@@ -144,4 +144,27 @@ export function generateThemeWeek(cat, opts = {}) {
     }
   });
   return posts;
+}
+
+/**
+ * Publicações automáticas futuras com textos antigos, ainda sem nenhuma edição da Karina → mesma data, texto novo.
+ * Nunca altera o que foi editado, aprovado, publicado, transformado em projeto ou criado por ela.
+ */
+// textos antigos, ou EMDR/divulgação, que deixaram de entrar sozinhos na programação
+const outdated = (p) => !!p && (p.legacy || ['emdr', 'divulgacao'].includes(p.cat));
+export function renewAutoPosts(posts, { today = isoDate(), days, signature } = {}) {
+  const old = posts.filter((p) => p.auto && p.status === 'ideia' && !p.projectId && !p.art?.phrase && p.date >= today
+    && outdated(phraseById(p.art?.phraseId)) && isOriginalCaption(p.caption, phraseById(p.art.phraseId)));
+  const used = new Set(posts.map((p) => p.art?.phraseId).filter(Boolean)); const plans = {}; const out = [];
+  for (const post of old.sort((a, b) => a.id.localeCompare(b.id))) {
+    const [, y, m] = post.id.match(/^auto-(\d{4})-(\d{2})-\d{2}$/) || []; if (!y) continue;
+    if (!plans[y + m]) { plans[y + m] = generateMonth(+y, +m, { days, signature, used: new Set(used) }); plans[y + m].forEach((x) => used.add(x.art.phraseId)); }
+    let fresh = plans[y + m].find((x) => x.id === post.id);
+    // dias de publicação mudaram depois: gera só para o dia desta publicação
+    if (!fresh) { fresh = generateMonth(+y, +m, { days: [new Date(+y, +m - 1, +post.id.slice(-2)).getDay()], signature, used: new Set(used) }).find((x) => x.id === post.id); if (fresh) used.add(fresh.art.phraseId); }
+    if (!fresh) continue;
+    out.push({ ...post, title: fresh.title, category: fresh.category, origin: fresh.origin, format: fresh.format, caption: fresh.caption, art: fresh.art,
+      history: [...(post.history || []), { at: Date.now(), status: 'ideia', note: 'Texto renovado: base cristã reformada' }] });
+  }
+  return out;
 }

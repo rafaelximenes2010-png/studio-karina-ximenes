@@ -19,6 +19,11 @@ Instale no iPhone: Safari → Compartilhar → *Adicionar à Tela de Início*.
 | **Documentos** | Artigo, relatório, apostila, material psicoeducativo, apresentação, roteiro de aula, guia, e-book; capa institucional; referências; exporta PDF e Word (.docx) |
 | **Perfil** | Ajustes (idioma PT/EN/ES, tema claro/escuro, assinatura), identidade visual, instalar/compartilhar, privacidade/ética (LGPD/CFP, backup, exclusão), administração e diagnóstico, tutorial, **PIN de acesso** |
 
+## Conteúdo (base cristã reformada)
+- As frases prontas, a programação automática, o modo sem IA e o Frankie partem de Deus e têm Cristo como centro, em tom filosófico. Referências bíblicas são paráfrases ("cf.").
+- EMDR e divulgação profissional ficam separados da mensagem de fé e não entram na programação automática.
+- `js/lib/legacy.js` guarda os textos anteriores à 2.2.0 só para abrir publicações já criadas.
+
 ## Identidade visual (fixa)
 - A logomarca usada em **todo** o app é o arquivo original `assets/brand/logo-original.jpg` — sem redesenho.
 - Os ícones (180, 192, 512, maskable, favicon) são gerados por `scripts/brand.py` **somente** a partir desse arquivo e conferidos no CI por `scripts/check_brand.py` (falha se divergirem do original).

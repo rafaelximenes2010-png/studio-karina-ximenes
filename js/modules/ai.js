@@ -79,7 +79,8 @@ function assisted({ task, text, tone, network, audience, lang }) {
     let s6 = /[.!?…]$/.test(s5.trim()) ? s5.trim() : s5.trim() + '.'; if (s6 !== s5.trim()) changes.push('ponto final');
     return { out: s6, changes };
   };
-  const toneLine = { acolhedor: c.bright ? 'Que hoje você se permita ir com mais calma.' : 'Você não está sozinho nisso.', cientifico: 'A psicologia oferece caminhos com base em evidências para lidar com isso.', reflexivo: 'Que pergunta a vida está fazendo a você hoje?', institucional: 'Atendimento psicológico com ética, sigilo e cuidado.', educativo: 'Entender o que acontece é o primeiro passo para cuidar.' }[tone] || '';
+  const tech = ['emdr', 'divulgacao'].includes(c.cat);
+  const toneLine = tech ? '' : { acolhedor: c.bright ? 'Que hoje você descanse no que Cristo já fez.' : 'Você não está sozinho nisso: Deus está perto dos que têm o coração quebrantado.', cientifico: 'Descrever como algo funciona é valioso. Saber para quem existimos é ainda mais fundamental.', reflexivo: 'O que muda quando Deus é o ponto de partida desta pergunta?', institucional: 'Com respeito à verdade e a cada pessoa, para a glória de Deus.', educativo: 'Compreender é parte do cuidado: o temor do Senhor é o princípio do conhecimento.' }[tone] || '';
   switch (task) {
     case 'livre':
     case 'reflexao': {
@@ -87,7 +88,7 @@ function assisted({ task, text, tone, network, audience, lang }) {
       if (task === 'reflexao') return `${r}\n\n${signature()}`;
       return `✨ ${t('Ideias do Frankie sobre')} "${c.theme}"\n\n📝 ${t('Reflexão')}:\n${r}\n\n💬 ${t('Frases para artes')}:\n${pick(ph, 6, 1).map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n🗂️ ${t('Carrossel')}: ${c.questions.title}\n${c.questions.items.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n📋 ${t('Lista de cuidados')}: ${c.list.title}\n${c.list.items.map((x) => `• ${x}`).join('\n')}\n\n📱 ${t('Legenda pronta')}:\n${c.caption}`;
     }
-    case 'titulos': return [c.bright ? `O que ${c.g.o} pode ensinar sobre a vida` : `O que ninguém te contou sobre ${c.g.o}`, `${c.theme}: 3 pontos para refletir`, `Você já pensou ${c.g.no} desta forma?`, ph[1], `Um convite a olhar para ${c.g.o} com mais gentileza`, c.bright ? `${c.theme} e saúde emocional: o que a psicologia diz` : `Mitos e verdades sobre ${c.g.o}`, c.questions.title, c.list.title].map((x, i) => `${i + 1}. ${x}`).join('\n');
+    case 'titulos': return [c.bright ? `O que ${c.g.o} pode ensinar sobre a vida` : `O que ninguém te contou sobre ${c.g.o}`, `${c.theme}: 3 pontos para refletir`, `Você já pensou ${c.g.no} desta forma?`, ph[1], `Um convite a olhar para ${c.g.o} diante de Deus`, c.bright ? `${c.theme} à luz da fé cristã` : `Mitos e verdades sobre ${c.g.o}`, c.questions.title, c.list.title].map((x, i) => `${i + 1}. ${x}`).join('\n');
     case 'legenda': return `${ph[0]}\n\n${c.text}${toneLine ? ' ' + toneLine : ''}\n\n${signature()}\n\n${tags}`.slice(0, len);
     case 'roteiro': return `ROTEIRO (30–60s) — ${c.theme}\n\n0–3s  ${t('Gancho')}: "${ph[2]}"\n3–15s  ${t('Contexto')}: ${ph[0]}\n15–40s  ${t('Três pontos')} (${t('um por corte')}):\n  • ${c.list.items[0]}\n  • ${c.list.items[1]}\n  • ${c.list.items[2]}\n40–55s  ${t('Fechamento')}: "${ph[5]}"\n55–60s  ${t('Chamada')}: "Salve e compartilhe com quem precisa." + ${signature()}\n\n${t('Texto na tela: frases curtas, fonte da marca, legenda automática ativada.')}`;
     case 'calendario': {
@@ -99,7 +100,7 @@ function assisted({ task, text, tone, network, audience, lang }) {
     case 'adaptar': {
       if (!isLong) return assisted({ task: 'legenda', text, tone, network });
       const cut = base.length > len ? base.slice(0, len - 1).replace(/\s+\S*$/, '') + '…' : base;
-      const extra = network === 'WhatsApp' ? cut.replace(/#[^\s#]+/g, '').trim() : network === 'LinkedIn' ? cut.replace(/(#[^\s#]+\s*){4,}$/, '').trim() + '\n\n#psicologia #saudemental' : cut;
+      const extra = network === 'WhatsApp' ? cut.replace(/#[^\s#]+/g, '').trim() : network === 'LinkedIn' ? cut.replace(/(#[^\s#]+\s*){4,}$/, '').trim() + '\n\n#fécristã #reflexão' : cut;
       return `${extra}\n\n— ${base.length}/${len} ${t('caracteres')} (${network})`;
     }
     case 'revisao': { if (!raw) return null; const { out, changes } = fixText(raw); return `${out}\n\n— ${t('Alterações')}: ${changes.length ? changes.join('; ') : t('nenhuma correção automática necessária. Para revisão de estilo, conecte o Frankie (IA).')}`; }

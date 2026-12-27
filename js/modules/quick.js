@@ -116,7 +116,7 @@ async function arts(view, fk, th, txt, tema, own = false, vg = false) {
   const N = vg ? 12 : fk === 'carousel' ? 4 : fmt === 'portrait' ? 6 : 9;
   const palsOf = () => COLOR_GROUPS[st.colors]?.keys || PALS;
   const themeLabel = th ? GROUPS.flatMap(([, it]) => it).find(([id]) => id === th)?.[1] : null;
-  const comp = tema ? composeFromTheme(tema) : th && th !== 'minhas' && themeLabel ? composeFromTheme(themeLabel, { cat: th }) : null;
+  const comp = tema ? composeFromTheme(tema) : null;
   st.ctype = sessionStorage.getItem('sk-ctype') || 'frases';
   st.style = sessionStorage.getItem('sk-style') || '';
   const specs = () => {
@@ -133,7 +133,7 @@ async function arts(view, fk, th, txt, tema, own = false, vg = false) {
     if (fk === 'carousel') {
       const cap = comp && tema ? comp.caption : undefined;
       if (st.ctype === 'dicas' || st.ctype === 'perguntas') {
-        const c0 = comp || composeFromTheme(txt || 'o dia a dia');
+        const c0 = comp || (['emdr', 'divulgacao'].includes(th) ? composeFromTheme(themeLabel, { cat: th }) : composeFromTheme(txt || 'vida'));
         const lists = st.ctype === 'perguntas' ? c0.questionSets
           : [...PHRASES.filter((p) => p.items && (th ? p.cat === th : tema ? false : true)), ...c0.listSets];
         return Array.from({ length: N }, (_, i) => {
@@ -149,11 +149,14 @@ async function arts(view, fk, th, txt, tema, own = false, vg = false) {
         `${g.T}: 5 verdades que acolhem`, `O que ninguém te conta sobre ${g.o}`, `Se ${g.o} pesa hoje, leia isto`, `${g.T} em 5 lembretes`,
         `Um guia gentil sobre ${g.o}`, `Para quem está vivendo ${g.o}`, `5 frases para guardar sobre ${g.t}`, `Pausa para pensar ${g.no}`,
       ] : [
-        `${g.T}: 5 lembretes leves`, `O que ${g.o} pode nos ensinar`, `${g.T} e saúde emocional`, `5 frases sobre ${g.t} para guardar`,
-        `Um olhar gentil sobre ${g.o}`, `Pausa para pensar ${g.no}`, `${g.T} em pequenas doses`, `Por que ${g.o} faz bem`,
-      ]) : null;
+        `${g.T}: 5 lembretes leves`, `O que ${g.o} pode nos ensinar`, `${g.T} à luz da fé`, `5 frases sobre ${g.t} para guardar`,
+        `Um olhar gentil sobre ${g.o}`, `Pausa para pensar ${g.no}`, `${g.T} em pequenas doses`, `${g.T} diante de Deus`,
+      ]) : th === 'emdr' ? ['EMDR: 5 informações importantes', 'O que é o EMDR?', 'EMDR sem mistério', 'Entenda o EMDR']
+        : th === 'divulgacao' ? ['Conheça o meu trabalho', 'Como funciona o atendimento', 'Uma escuta com ética e sigilo']
+        : th === 'datas' ? ['Datas que nos fazem pensar', 'Um ano vivido diante de Deus', 'Cuidado em cada estação']
+        : th && !txt ? ['Tudo subsiste em Cristo', 'Quem sustenta você?', '5 verdades para a semana', 'Para ler diante de Deus', '5 lembretes da graça', 'De quem eu sou?', 'Antes de correr, lembre', 'Pausa para pensar'] : null;
       const base = comp?.phrases?.length ? comp.phrases : [];
-      const catPool = PHRASES.filter((p) => !p.items && (th === 'minhas' ? p.custom : p.cat === (comp?.cat || th)));
+      const catPool = PHRASES.filter((p) => !p.items && (th === 'minhas' ? p.custom : ['mix', 'psicoeducacao'].includes(th) ? MIX.includes(p.cat) : p.cat === (comp?.cat || th)));
       const pool = [...base, ...catPool].filter((p, k, a) => a.findIndex((x) => x.text === p.text) === k);
       const seed = [...String(tema || th || txt || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, st.shift + 7);
       const order = pool.map((p, k) => [p, Math.sin(seed * 9301 + k * 49297) * 233280 % 1]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);

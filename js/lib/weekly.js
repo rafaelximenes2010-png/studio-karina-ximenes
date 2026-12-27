@@ -20,7 +20,7 @@ const CLASSIC = ['minimal', 'aspas', 'cartao', 'moldura', 'editorial', 'arco', '
 /** Lote da semana: mistura frases que não saíram nas 4 semanas anteriores, modelos ousados e clássicos e estilos */
 export function weeklyArts(n = 12, { date = new Date(), extra = [] } = {}) {
   const wk = weekKey(date);
-  const pool = PHRASES.filter((p) => !p.items && p.cat !== 'datas' && p.cat !== 'divulgacao');
+  const pool = PHRASES.filter((p) => !p.items && !['datas', 'divulgacao', 'emdr'].includes(p.cat));
   // Janela deslizante sobre uma ordem embaralhada: ~11 semanas seguidas sem repetir frase; depois embaralha de novo
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()); const w = Math.floor((day - Date.UTC(1970, 0, 5)) / (7 * 864e5)); // semanas começando na segunda
   const per = Math.max(1, Math.floor(pool.length / n));

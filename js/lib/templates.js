@@ -547,7 +547,7 @@ export function buildPages(spec, o = {}) {
     // Carrossel: capa + 1 página por item + encerramento
     const pages = [page(L.minimal({ ...p, text: p.title || p.text, credit: 'Arraste para o lado →' }, pal, F, opts))];
     p.items.forEach((it, i) => pages.push(page(L.minimal({ ...p, text: it, credit: `${i + 1} de ${p.items.length}`, campaign: p.title }, pal, F, opts))));
-    pages.push(page(L.institucional({ ...p, text: 'Salve este conteúdo e compartilhe com quem precisa. Cuidar da saúde emocional é um caminho possível.' }, pal, F, opts)));
+    pages.push(page(L.institucional({ ...p, text: ['emdr', 'divulgacao'].includes(p.cat) ? 'Salve este conteúdo e compartilhe com quem precisa.' : 'Em Cristo, tudo subsiste. Salve este conteúdo e compartilhe com quem precisa.' }, pal, F, opts)));
     return pages;
   }
   const pg = page(L[layout](p, pal, F, opts));
@@ -571,7 +571,7 @@ export function buildThemeCarousel(spec, o = {}) {
   const cover = L[spec.cover] && !LIST_LAYOUTS.includes(spec.cover) ? spec.cover : 'editorial';
   const pages = [page(L[cover]({ cat: spec.cat, text: title, credit: `${ph.length} ${spec.credit || 'reflexões para a sua semana'} · arraste →` }, pal, F, opts))];
   ph.forEach((p, i) => pages.push(page(L[inner]({ ...p, text: p.items ? p.title : p.text, campaign: `${i + 1} / ${ph.length} · ${cat?.label || ''}` }, pal, F, opts))));
-  const CTA = ['Salve este carrossel e volte a ele ao longo da semana. Compartilhe com quem precisa ler isso hoje.', 'Qual destas frases tocou você? Conte nos comentários.', 'Envie para alguém que precisa ouvir isso hoje.', 'Guarde para os dias difíceis. Você não está sozinho.', 'Se fez sentido, salve e compartilhe. Pequenos lembretes cuidam.'];
+  const CTA = ['Salve este carrossel e volte a ele ao longo da semana. Compartilhe com quem precisa ler isso hoje.', 'Qual destas frases tocou você? Conte nos comentários.', 'Envie para alguém que precisa ouvir isso hoje.', 'Guarde para os dias difíceis. Você não está sozinho.', 'Se fez sentido, salve e compartilhe.'];
   pages.push(page(L.institucional({ cat: spec.cat, text: spec.cta || CTA[String(title).length % CTA.length] }, pal, F, opts)));
   return pages;
 }

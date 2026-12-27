@@ -14,7 +14,7 @@ export function offlineWeek(raw) {
   const sentences = text.split(/(?<=[.!?…])\s+|\n+/).map(clean).filter((s) => s.length >= 18 && s.length <= 200)
     .filter((s) => !/^(esta semana|nesta semana|essa semana|hoje|quero|queria|gostaria|vou|pensei em|tema)\b/i.test(s));
   const firstLine = clean(text.split('\n')[0]).replace(/[.!?…]+$/, '');
-  const themeGuess = firstLine.length <= 40 ? firstLine : (text.match(/\b(ansiedade|luto|fé|esperança|perdão|recomeço|família|casamento|maternidade|autoestima|trauma|sentido|gratidão|solidão|medo|culpa|descanso|limites)\b/i)?.[0] || 'reflexão da semana');
+  const themeGuess = firstLine.length <= 40 ? firstLine : (text.match(/\b(ansiedade|luto|fé|esperança|perdão|recomeço|família|casamento|maternidade|autoestima|trauma|sentido|gratidão|solidão|medo|culpa|descanso|limites)\b/i)?.[0] || 'vida');
   const proper = /^(Natal|Páscoa|Deus|Jesus|Cristo|Bíblia)$/.test(themeGuess) || /^[A-Z]{2,}/.test(themeGuess);
   const comp = composeFromTheme(proper ? themeGuess : themeGuess.charAt(0).toLowerCase() + themeGuess.slice(1), { cat: guessCategory(text), context: text });
   const own = sentences.map((s) => ({ text: s.endsWith('.') || /[!?…]$/.test(s) ? s : s + '.' }));

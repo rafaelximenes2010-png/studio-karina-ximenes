@@ -1,14 +1,14 @@
 // Gerador de frases e textos a partir de um tema livre (funciona sem internet e sem IA).
-// A base é a mesma do Studio: Logoterapia, fé cristã reformada, EMDR e cuidado emocional.
-import { CATEGORIES } from './content.js';
+// Base cristã reformada: Deus é o ponto de partida e Cristo é o centro. Temas técnicos (EMDR, divulgação) ficam sem mensagem de fé.
+import { CATEGORIES, PHRASES } from './content.js';
 
 const KEYS = {
   espiritualidade: ['fé', 'fe', 'deus', 'graça', 'oração', 'igreja', 'natal', 'páscoa', 'pascoa', 'esperança', 'perdão', 'cristo', 'jesus', 'bíblia', 'evangelho', 'providência', 'culto', 'salmo'],
-  emdr: ['emdr', 'trauma', 'traumas', 'pânico', 'memória', 'memórias', 'gatilho', 'gatilhos', 'abuso', 'violência', 'acidente'],
+  emdr: ['emdr'],
   logoterapia: ['sentido', 'propósito', 'proposito', 'frankl', 'logoterapia', 'sofrimento', 'liberdade', 'vocação', 'missão', 'escolha', 'escolhas', 'responsabilidade'],
   relacoes: ['casamento', 'relacionamento', 'relacionamentos', 'família', 'familia', 'filho', 'filhos', 'filha', 'maternidade', 'paternidade', 'amizade', 'amor', 'namoro', 'pais', 'mãe', 'pai', 'casal', 'adolescência', 'infância', 'limites', 'perdão'],
   neuro: ['cérebro', 'cerebro', 'hábito', 'hábitos', 'sono', 'dopamina', 'celular', 'telas', 'redes', 'foco', 'atenção', 'memória'],
-  emocional: ['ansiedade', 'tristeza', 'depressão', 'luto', 'raiva', 'medo', 'culpa', 'autoestima', 'burnout', 'estresse', 'cansaço', 'solidão', 'vergonha', 'insegurança', 'autocuidado', 'emoções', 'perfeccionismo', 'comparação'],
+  emocional: ['trauma', 'traumas', 'pânico', 'gatilho', 'gatilhos', 'acidente', 'ansiedade', 'tristeza', 'depressão', 'luto', 'raiva', 'medo', 'culpa', 'burnout', 'estresse', 'cansaço', 'solidão', 'vergonha', 'insegurança', 'perfeccionismo', 'comparação'],
 };
 const FEM_EXCEPT = ['solidão', 'gratidão', 'mão', 'fé', 'dor', 'paz', 'luz', 'mãe', 'cruz', 'voz', 'vez', 'ordem', 'imagem', 'viagem'];
 const MASC_EXCEPT = ['dia', 'mapa', 'problema', 'sistema', 'tema', 'trauma', 'clima', 'planeta', 'pijama', 'drama'];
@@ -24,8 +24,8 @@ export function grammar(raw) {
   const head = low.split(' ')[0];
   const plural = /[^ê]s$/.test(head) && head.length > 3 && !/(ês|is|us)$/.test(head);
   const base = plural ? head.replace(/e?s$/, '') : head;
-  let fem = FEM_EXCEPT.includes(base) || (!MASC_EXCEPT.includes(base) && /(a|ade|ção|são|gem|ude|ice|ez)$/.test(base));
-  if (base.endsWith('ão') && !FEM_EXCEPT.includes(base) && !/(ção|são)$/.test(base)) fem = false;
+  let fem = FEM_EXCEPT.includes(base) || (!MASC_EXCEPT.includes(base) && /(a|ade|ção|são|xão|çõ|sõ|xõ|gem|ude|ice|ez)$/.test(base));
+  if (base.endsWith('ão') && !FEM_EXCEPT.includes(base) && !/(ção|são|xão)$/.test(base)) fem = false;
   const art = (fem ? 'a' : 'o') + (plural ? 's' : '');
   // O celular põe maiúscula sozinho: só mantém em nomes próprios (Natal, Páscoa, Deus) e siglas
   const PROPER = /^(natal|páscoa|pascoa|deus|jesus|cristo|bíblia|biblia|advento|pentecostes|brasil|recife)$/i;
@@ -46,75 +46,70 @@ export function guessCategory(raw) {
 }
 
 const GENERAL = [
-  (g) => `Falar sobre ${g.o} é o primeiro passo para cuidar do que dói em silêncio.`,
-  (g) => `${g.O} não ${g.plural ? 'definem' : 'define'} quem você é. Mas ${g.plural ? 'podem' : 'pode'} revelar do que você precisa.`,
-  (g) => `Quando o assunto é ${g.t}, acolher vem antes de explicar.`,
-  (g) => `Ninguém precisa atravessar ${g.o} sozinho.`,
-  (g) => `Olhar para ${g.o} com honestidade também é um ato de cuidado.`,
-  (g) => `Sobre ${g.t}: o que você sente merece ser ouvido, não julgado.`,
-  (g) => `${g.O} ${g.plural ? 'pedem' : 'pede'} tempo, paciência e presença. Inclusive a sua.`,
-  (g) => `Diante ${g.do}, um passo de cada vez já é caminho.`,
-  (g) => `Cuidar de si diante ${g.do} não é egoísmo. É responsabilidade com a própria vida.`,
-  (g) => `Você pode falar sobre ${g.o} sem culpa. Nomear é começar a cuidar.`,
+  (g) => `${g.O} não ${g.plural ? 'têm' : 'tem'} a última palavra sobre você. Cristo tem.`,
+  (g) => `Falar sobre ${g.o} diante de Deus não é falta de fé. Os salmos fazem isso.`,
+  (g) => `Ninguém precisa atravessar ${g.o} sozinho. Deus também cuida de nós por meio de pessoas.`,
+  (g) => `${g.O} ${g.plural ? 'pesam' : 'pesa'}. A graça não nega o peso: ela nos sustenta debaixo dele.`,
+  (g) => `Quando o assunto é ${g.t}, acolher vem antes de explicar. Jesus chorou com os seus.`,
+  (g) => `Levar ${g.o} a Deus não é fingir calma. É derramar o coração diante dele.`,
+  (g) => `Deus não espera que você supere ${g.o} para então se aproximar.`,
+  (g) => `${g.O} não ${g.plural ? 'definem' : 'define'} quem você é. Em Cristo, a identidade é recebida, e não conquistada.`,
+  (g) => `Diante ${g.do}, um dia de cada vez. O amanhã também pertence a Deus.`,
+  (g) => `Buscar ajuda para lidar com ${g.o} também é receber o cuidado de Deus.`,
 ];
 // Temas de violência ou abuso nunca recebem frases que soem como incentivo
 const HARD = /(abus|tóxic|toxic|violên|violen|agress|assédio|assedio|traição|traicao|manipula|bullying|vício|vicio|dependência química)/i;
 const HARD_PHRASES = [
   (g) => `${g.O} não ${g.plural ? 'são' : 'é'} culpa de quem sofre. Pedir ajuda é um ato de coragem.`,
   (g) => `Reconhecer ${g.o} é o primeiro passo para se proteger.`,
-  () => 'Cuidado de verdade não machuca, não controla e não humilha.',
-  () => 'Você merece segurança, respeito e uma rede de apoio por perto.',
+  () => 'Amor de verdade não machuca, não controla e não humilha. Cristo nunca tratou alguém assim.',
+  () => 'Você traz a imagem de Deus. Merece segurança, respeito e uma rede de apoio por perto.',
 ];
 // Temas que pedem cuidado (dor, perda, sofrimento); os demais recebem frases luminosas
 const DIFFICULT = /(ansiedade|depress|luto|perda|crise|doença|dor\b|separação|divórcio|medo|culpa|vergonha|solidão|tristeza|raiva|burnout|estresse|cansaço|trauma|pânico|insônia|sofrimento|frustra|rejeição|abandono|insegurança|comparação|perfeccionismo)/i;
 const POSITIVE = [
-  (g) => `${g.O} nos ${g.plural ? 'lembram' : 'lembra'} de que a vida também é feita de pequenas belezas.`,
-  (g) => `Hoje, olhe para ${g.o} com olhos de gratidão.`,
-  (g) => `Há sentido escondido nas coisas simples, como ${g.o}.`,
-  (g) => `Que ${g.o} ${g.plural ? 'sejam' : 'seja'} um convite a desacelerar e respirar.`,
-  (g) => `Cuidar da alma também é parar para contemplar ${g.o}.`,
-  (g) => `${g.O} também ${g.plural ? 'falam' : 'fala'} da graça que nos sustenta todos os dias.`,
-  (g) => `Gratidão é perceber ${g.o} que já ${g.plural ? 'estavam' : 'estava'} ali.`,
-  (g) => `Pequenos momentos, como ${g.o}, também cuidam da saúde emocional.`,
-  (g) => `Quando a vida pesa, lembrar ${g.do} ajuda a reencontrar leveza.`,
-  (g) => `Que ${g.o} de hoje aqueça o que anda cansado em você.`,
-  (g) => `Presença é isto: estar inteiro diante ${g.do}, sem pressa.`,
+  (g) => `Cristo também é Senhor ${g.do}.`,
+  (g) => `Em Cristo, ${g.o} ${g.plural ? 'encontram' : 'encontra'} o seu devido lugar.`,
+  (g) => `O que ${g.o} ${g.plural ? 'revelam' : 'revela'} sobre aquilo em que ponho a minha confiança?`,
+  (g) => `Pensar ${g.no} com seriedade é começar por Deus, e não por nós.`,
+  (g) => `Nada é pequeno diante de Deus. Nem ${g.o}.`,
+  (g) => `Antes de ter opinião sobre ${g.o}, vale perguntar: o que Deus já disse?`,
+  (g) => `A graça de Deus também alcança ${g.o}.`,
+  (g) => `Diante ${g.do}, a sabedoria começa pelo temor do Senhor.`,
+  (g) => `Que ${g.o} nos ${g.plural ? 'levem' : 'leve'} a agradecer, a confessar ou a pedir. Tudo isso é oração.`,
+  (g) => `Falar sobre ${g.o} é falar também do coração, e Deus conhece o nosso por inteiro.`,
+  (g) => `Olhar para ${g.o} diante de Deus muda a pergunta: não só "o que eu quero?", mas "a quem eu pertenço?".`,
 ];
 const BY_CAT = {
   logoterapia: [
-    (g) => `Mesmo diante ${g.do}, ainda é possível escolher a atitude com que se caminha.`,
-    (g) => `${g.O} também ${g.plural ? 'podem' : 'pode'} ser lugar onde o sentido se revela.`,
-    (g) => `A pergunta não é só por que ${g.o}, mas para quê. O sentido nasce da resposta que damos à vida.`,
+    (g) => `Nem sempre sabemos por que ${g.o}. Sabemos diante de quem perguntamos.`,
+    (g) => `O sentido não nasce ${g.do}. Ele vem de Deus, que nos sustenta também ali.`,
+    (g) => `Diante ${g.do}, a pergunta muda: a quem pertence a minha vida?`,
   ],
   espiritualidade: [
-    (g) => `Diante ${g.do}, a graça não nos poupa da dor, mas nos sustenta nela.`,
-    (g) => `A fé não apaga ${g.o}; ela nos lembra de que não caminhamos sós.`,
+    (g) => `Diante ${g.do}, a graça nem sempre nos poupa da dor, mas nos sustenta nela.`,
+    (g) => `A fé não apaga ${g.o}; ela nos lembra de quem caminha conosco.`,
     (g) => `Em meio ${g.ao}, Deus continua sendo refúgio e fortaleza.`,
   ],
-  emdr: [
-    (g) => `${g.O} ${g.plural ? 'podem' : 'pode'} deixar marcas, mas memórias podem ser reprocessadas com cuidado.`,
-    (g) => `O corpo também guarda ${g.o}. Na terapia, ele pode aprender que o perigo passou.`,
-    (g) => `O que aconteceu em ${g.t} faz parte da sua história, mas não precisa comandar o seu presente.`,
-  ],
   relacoes: [
-    (g) => `${g.O} se ${g.plural ? 'fortalecem' : 'fortalece'} no cuidado de cada dia, não na perfeição.`,
-    (g) => `Escuta, limites e afeto: é assim que ${g.o} ${g.plural ? 'ficam' : 'fica'} mais saudáve${g.plural ? 'is' : 'l'}.`,
-    (g) => `Em ${g.t}, ninguém acerta sempre. O que sustenta é a disposição de recomeçar.`,
+    (g) => `${g.O} se ${g.plural ? 'sustentam' : 'sustenta'} melhor na graça do que na perfeição.`,
+    (g) => `${cap(g.no)}, ninguém acerta sempre. Em Cristo, há perdão para recomeçar.`,
+    (g) => `Fomos amados primeiro. É daí que aprendemos a viver ${g.o}.`,
   ],
   neuro: [
-    (g) => `O cérebro aprende com a repetição: pequenos passos sobre ${g.t} geram grandes mudanças.`,
-    (g) => `Entender como o cérebro reage ${g.ao} ajuda a ter mais compaixão consigo.`,
-    (g) => `Hábitos mudam devagar. Sobre ${g.t}, constância vale mais que intensidade.`,
+    (g) => `Entender ${g.o} é olhar com atenção para uma parte do mundo que Deus fez.`,
+    (g) => `Aquilo que repetimos nos forma. Sobre ${g.t}, vale perguntar: a quem isso serve?`,
+    (g) => `Cuidar ${g.do} também é tratar o corpo como dom, e não como máquina.`,
   ],
   emocional: [
-    (g) => `Sentir ${g.o} não é fraqueza. É um sinal pedindo cuidado.`,
-    (g) => `${g.O} ${g.plural ? 'merecem' : 'merece'} acolhimento, não pressa.`,
-    (g) => `Você não é ${g.o} que sente. Você é quem pode cuidar dela com gentileza.`.replace(' dela', g.fem ? (g.plural ? ' delas' : ' dela') : (g.plural ? ' deles' : ' dele')),
+    (g) => `Viver ${g.o} não diminui a fé. Até os salmos choram, perguntam e esperam em Deus.`,
+    (g) => `${g.O} ${g.plural ? 'podem' : 'pode'} ser ${g.fem ? 'dita' : 'dito'}${g.plural ? 's' : ''} em oração, sem frases bonitas.`,
+    (g) => `Cristo conhece o sofrimento por dentro. Você pode falar com ele sobre ${g.o}.`,
   ],
   reflexoes: [
-    (g) => `Hoje, permita-se pensar ${g.no} com mais gentileza.`,
-    (g) => `${g.O} ${g.plural ? 'ensinam' : 'ensina'} quando a gente para para escutar.`,
-    (g) => `Talvez ${g.o} ${g.plural ? 'sejam' : 'seja'} um convite a desacelerar e olhar para dentro.`,
+    (g) => `O que ${g.o} ${g.plural ? 'mostram' : 'mostra'} sobre os limites de quem é criatura?`,
+    (g) => `${g.O} não ${g.plural ? 'estão' : 'está'} fora das mãos de Deus.`,
+    (g) => `Olhar para ${g.o} com honestidade é mais fácil quando já somos conhecidos por Deus.`,
   ],
 };
 
@@ -123,39 +118,57 @@ export function composeFromTheme(raw, { cat, context = '' } = {}) {
   const g = grammar(raw);
   const c = cat || guessCategory(raw);
   const hard = HARD.test(raw + ' ' + context);
-  const bright = !hard && !DIFFICULT.test(raw + ' ' + context) && !['emocional', 'emdr'].includes(c);
+  const bright = !hard && !DIFFICULT.test(raw + ' ' + context) && !['emocional', 'emdr', 'divulgacao'].includes(c);
+  const tech = ['emdr', 'divulgacao'].includes(c); // informação profissional: sem mensagem de fé
   const own = (hard ? HARD_PHRASES : bright ? [...(['relacoes', 'neuro'].includes(c) ? BY_CAT[c] : []), ...POSITIVE] : BY_CAT[c] || BY_CAT.reflexoes).map((f) => f(g));
-  const texts = [...own, ...(bright ? [] : GENERAL.filter((_, i) => !hard || ![6, 8].includes(i)).map((f) => f(g)))].filter((v, i, a) => a.indexOf(v) === i);
+  const texts = [...own, ...(bright ? [] : GENERAL.filter((_, i) => !hard || [1, 5, 9].includes(i)).map((f) => f(g)))].filter((v, i, a) => a.indexOf(v) === i);
   const id = (i) => `tema-${g.t.toLowerCase().replace(/[^a-z0-9à-ú]+/g, '-')}-${i}`;
-  const phrases = texts.map((text, i) => ({ id: id(i), cat: c, text, generated: true }));
-  const list = { id: id('lista'), cat: 'psicoeducacao', generated: true, title: `Como cuidar de si diante ${g.do}`, text: `Como cuidar de si diante ${g.do}`,
-    items: ['Dê nome ao que você sente', 'Respeite o seu ritmo', 'Converse com alguém de confiança', 'Cuide do sono e do corpo', 'Lembre-se do que dá sentido à sua vida'] };
-  const questions = { id: id('perguntas'), cat: 'logoterapia', generated: true, title: `Perguntas para refletir sobre ${g.o}`, text: `Perguntas para refletir sobre ${g.o}`,
-    items: [`O que ${g.o} tem me mostrado?`, 'Do que eu preciso neste momento?', 'Quem pode caminhar comigo?', 'Que atitude escolho diante do que não posso mudar?'] };
+  const bank = tech ? PHRASES.filter((p) => p.cat === c && !p.custom) : [];
+  const phrases = tech ? bank.filter((p) => !p.items) : texts.map((text, i) => ({ id: id(i), cat: c, text, generated: true }));
+  const list = tech ? bank.find((p) => p.items)
+    : hard ? { id: id('lista'), cat: 'psicoeducacao', generated: true, title: 'Se você vive isso', text: 'Se você vive isso',
+      items: ['A culpa não é sua', 'Conte a alguém de confiança', 'Procure um lugar seguro', 'Peça ajuda: 180 ou, em risco, 190', 'Deus não pede que você suporte violência'] }
+    : { id: id('lista'), cat: 'psicoeducacao', generated: true, title: `Quando ${g.o} ${g.plural ? 'pesam' : 'pesa'}`, text: `Quando ${g.o} ${g.plural ? 'pesam' : 'pesa'}`,
+      items: ['Dê nome ao que sente, diante de Deus', 'Leia um salmo devagar', 'Conte a alguém de confiança', 'Cuide do sono e do corpo', 'Procure ajuda profissional se persistir'] };
+  const questions = tech ? bank.findLast((p) => p.items)
+    : hard ? { id: id('perguntas'), cat: 'reflexoes', generated: true, title: 'Perguntas para se proteger', text: 'Perguntas para se proteger',
+      items: ['Estou em segurança agora?', 'A quem posso contar?', 'Que ajuda posso procurar hoje?', 'Que culpa não é minha?'] }
+    : { id: id('perguntas'), cat: 'reflexoes', generated: true, title: `Perguntas para refletir sobre ${g.o}`, text: `Perguntas para refletir sobre ${g.o}`,
+      items: ['Em que tenho posto a minha confiança?', 'O que estou tentando controlar?', 'O que muda se Deus é o ponto de partida?', 'O que Cristo já fez que eu ainda tento conquistar?'] };
   const tag = '#' + g.t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
   const tags = (CATEGORIES.find((x) => x.id === c)?.tags || '#psicologia') + ' ' + tag;
-  const text = bright ? [
-    `${g.O} ${g.plural ? 'parecem' : 'parece'} simples, mas ${g.plural ? 'guardam' : 'guarda'} um convite: parar, perceber e agradecer.`,
-    `Cuidar da saúde emocional também é dar atenção ao que é bom, ao que nos devolve fôlego e sentido.`,
-    c === 'espiritualidade' ? 'Toda boa dádiva vem do alto: perceber isso muda a forma como vivemos o dia.' : 'Como lembrava Viktor Frankl, a vida tem sentido em todas as circunstâncias, inclusive nas mais simples.',
-    'Se isso tocou você, salve este post e compartilhe com alguém especial.',
-  ].join(' ') : [
-    `${g.O} ${g.plural ? 'fazem' : 'faz'} parte da vida de muita gente, e quase sempre ${g.plural ? 'chegam' : 'chega'} acompanhad${g.fem ? 'a' : 'o'}${g.plural ? 's' : ''} de silêncio.`,
-    `Falar sobre ${g.t} com acolhimento ajuda a entender o que sentimos e a encontrar caminhos possíveis, sem pressa e sem julgamento.`,
-    hard ? 'Se você vive isso, procure ajuda: você não está sozinho. Em situação de risco, ligue 190 ou 180 (Central de Atendimento à Mulher).' : c === 'espiritualidade' ? 'A fé não nos tira da dor, mas nos dá chão para atravessá-la.' : 'Como lembrava Viktor Frankl, ainda podemos escolher a atitude diante do que vivemos.',
-    'Se isso faz sentido para você, salve este post e compartilhe com quem precisa ler hoje.',
-  ].join(' ');
+  const text = tech ? [
+    `Falar sobre ${g.t} com informação clara ajuda a entender o processo e a tirar dúvidas, sem pressa e sem julgamento.`,
+    'Cada pessoa tem uma história, e a avaliação é sempre individual.',
+    'Salve este post e compartilhe com quem precisa desta informação.',
+  ].join(' ') : hard ? [
+    `${g.O} ${g.plural ? 'ferem' : 'fere'} alguém que traz a imagem de Deus. Nada disso é vontade dele, nem culpa de quem sofre.`,
+    'A fé não pede silêncio diante da violência. Buscar proteção é legítimo e necessário.',
+    'Se você vive isso, procure ajuda: você não está sozinho. Em situação de risco, ligue 190 ou 180 (Central de Atendimento à Mulher).',
+    'cf. Salmo 11:5.',
+  ].join(' ') : bright ? [
+    `Costumamos pensar ${g.no} a partir de nós: do que queremos, do que sentimos, do que falta.`,
+    'Mas todas as coisas foram criadas em Cristo e para ele. Quando Deus é o ponto de partida, a pergunta muda, e o coração descansa.',
+    'Hoje, leve isso a ele em oração, com gratidão e sinceridade.',
+    'cf. Colossenses 1:16-17.',
+  ].join('\n\n') : [
+    `${g.O} ${g.plural ? 'fazem' : 'faz'} parte da vida de muita gente, e quase sempre em silêncio. Às vezes pensamos que a fé deveria nos impedir de sentir.`,
+    'Os salmos mostram outro caminho: derramar o coração diante de Deus. Em Cristo, ele não está longe da nossa dor.',
+    'Você pode descansar um pouco desse peso hoje. Conte a alguém de confiança e, se persistir, procure também ajuda profissional.',
+    'cf. Salmo 62:8.',
+  ].join('\n\n');
   // Várias listas e perguntas para os carrosséis não se repetirem
   const mk = (suffix, title, items, cat = 'psicoeducacao') => ({ id: id(suffix), cat, generated: true, title, text: title, items });
   const questionSets = [questions,
-    mk('perg-b', `Antes de dormir, pense sobre ${g.o}`, ['O que foi mais difícil hoje?', 'O que me trouxe alívio?', 'Pelo que posso agradecer?', 'Qual pequeno passo darei amanhã?'], 'logoterapia'),
-    mk('perg-c', 'Uma conversa honesta com você', ['Como eu realmente estou?', 'O que estou evitando sentir?', 'O que eu diria a alguém que amo nessa situação?', 'Onde encontro sentido agora?'], 'logoterapia'),
-    mk('perg-d', `Diário: ${g.t}`, [`Quando ${g.o} aparece com mais força?`, 'O que meu corpo sente nesses momentos?', 'O que já me ajudou antes?', 'Que verdade quero lembrar?'], 'logoterapia')];
+    mk('perg-b', 'Antes de dormir, diante de Deus', ['O que pesou hoje?', 'Que misericórdia eu quase não notei?', 'O que preciso confessar?', 'O que posso entregar a Deus esta noite?'], 'reflexoes'),
+    mk('perg-c', 'Uma conversa honesta com a alma', ['Por que estou abatido?', 'O que tenho evitado dizer a Deus?', 'Que verdade do evangelho esqueci hoje?', 'Quem pode orar comigo?'], 'reflexoes'),
+    mk('perg-d', `Diário: ${g.t}`, [`O que penso sobre ${g.o}?`, 'O que a Palavra diz sobre isso?', 'Onde vejo a graça de Deus aqui?', 'Qual é o próximo passo fiel?'], 'reflexoes')];
   const listSets = [list,
-    bright ? mk('lista-b', 'Pequenos rituais de cuidado', ['Comece o dia com calma', 'Faça uma pausa de 5 minutos', 'Escreva 3 gratidões', 'Caminhe ao ar livre', 'Durma no seu horário'])
-      : mk('lista-b', 'Primeiros socorros emocionais', ['Respire devagar por um minuto', 'Nomeie o que está sentindo', 'Beba água e mova o corpo', 'Fale com alguém de confiança', 'Busque ajuda se persistir']),
-    bright ? mk('lista-c', `Como trazer mais leveza ao dia`, ['Desacelere entre uma tarefa e outra', 'Olhe para o céu por um minuto', 'Ouça uma música que acalma', 'Agradeça por algo simples', 'Desligue as telas mais cedo'])
-      : mk('lista-c', `O que evitar quando ${g.o} aparece`, ['Cobrar-se perfeição', 'Isolar-se por muito tempo', 'Comparar a sua dor', 'Ignorar os sinais do corpo', 'Desistir de pedir ajuda'])];
-  if (bright) { list.title = `Como aproveitar melhor ${g.o}`; list.text = list.title; list.items = ['Pare por um minuto e respire', 'Perceba os detalhes ao redor', 'Agradeça por algo simples', 'Compartilhe o momento com alguém', 'Guarde essa lembrança para os dias difíceis']; }
+    bright ? mk('lista-b', 'Pequenos hábitos de gratidão', ['Comece o dia com um salmo', 'Faça uma pausa para orar', 'Escreva 3 misericórdias de hoje', 'Agradeça antes de pedir', 'Termine o dia em descanso'])
+      : mk('lista-b', 'Quando faltam forças', ['Respire devagar por um minuto', 'Ore com uma frase só', 'Beba água e descanse', 'Fale com alguém de confiança', 'Busque ajuda profissional se persistir']),
+    bright ? mk('lista-c', 'Viver o dia diante de Deus', ['Trabalhe como quem serve ao Senhor', 'Escute antes de responder', 'Perdoe com a graça que recebeu', 'Olhe a criação sem pressa', 'Agradeça pelo que é simples'])
+      : mk('lista-c', `O que evitar quando ${g.o} ${g.plural ? 'aparecem' : 'aparece'}`, ['Fingir diante de Deus', 'Isolar-se por muito tempo', 'Comparar a sua dor', 'Tratar o cansaço como culpa', 'Desistir de pedir ajuda'])];
+  if (tech || hard) { questionSets.length = 1; listSets.length = 1; }
+  if (bright) { list.title = `Pensar ${g.no} a partir de Deus`; list.text = list.title; list.items = ['Comece pela pergunta: o que Deus já disse?', 'Reconheça o que é dom', 'Confesse o que virou ídolo', 'Agradeça por algo concreto', 'Escolha um gesto de amor ao próximo']; }
   return { g, bright, questionSets, listSets, theme: g.T, cat: c, phrases, list, questions, caption: `${text}\n\n${tags}`, text };
 }
