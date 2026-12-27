@@ -300,12 +300,17 @@ details.fold > div { padding-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 /* ---------- Frankie — assistente ---------- */
-#frank-fab { position: fixed; z-index: 45; right: 16px; bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px 0 6px; border-radius: 999px; background: linear-gradient(135deg, var(--green), #2F4535); color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 10px 28px rgba(47,69,53,.35); }
-#frank-fab .av { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; }
-#frank-fab .av svg { width: 22px; height: 22px; color: #fff; }
+/* Fica no topo, ao lado da busca, para nunca cobrir o conteúdo */
+#frank-fab { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border-radius: 999px; background: linear-gradient(135deg, var(--green), #2F4535); color: #fff; text-decoration: none; font-size: 14px; font-weight: 700; }
+#frank-fab .av { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; }
+#frank-fab .av svg { width: 19px; height: 19px; color: #fff; }
 #frank-fab small { display: block; font-size: 10px; font-weight: 500; opacity: .8; line-height: 1; }
 body.editor-mode #frank-fab, body.on-frank #frank-fab { display: none; }
-@media (min-width: 900px) { #frank-fab { bottom: 28px; right: 28px; } }
+/* Celular: só o ícone quando há botão Voltar ou a tela é estreita */
+@media (max-width: 520px) { .topbar { gap: 8px; } #frank-fab small { display: none; } body.sub #frank-fab { width: 44px; height: 44px; padding: 0; justify-content: center; } body.sub #frank-fab .av + span { display: none; } }
+@media (max-width: 380px) { #frank-fab { width: 44px; height: 44px; padding: 0; justify-content: center; } #frank-fab .av + span { display: none; } }
+@media (max-width: 374px) { body.sub .topbar .brand b { font-size: 19px; } body.sub .topbar .brand small { letter-spacing: 2px; } }
+@media (max-width: 355px) { body.sub .topbar .brand img { display: none; } }
 .frank-head { display: flex; gap: 14px; align-items: center; }
 .frank-head .av { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--green), var(--gold)); display: grid; place-items: center; color: #fff; flex: none; box-shadow: var(--shadow-1); }
 .frank-head .av svg { width: 32px; height: 32px; }
@@ -485,6 +490,8 @@ canvas.tap-zoom { cursor: zoom-in; }
 .vg-banner small { font-size: 13px; line-height: 1.3; color: #ffffffcc; }
 .vg-banner i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 26px; }
 .vg-banner:active { transform: scale(.98); }
+.week-new { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 14px 0 0; padding: 10px 16px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: 600 14px/1.35 var(--sans); text-align: left; cursor: pointer; }
+#novas { scroll-margin-top: calc(var(--top-h) + env(safe-area-inset-top) + 12px); }
 .vg-tag { justify-self: start; display: inline-block; padding: 3px 10px; border-radius: 99px; background: #ffffff26; font: 700 11px var(--sans); letter-spacing: 2px; text-transform: uppercase; color: #fff; }
 .vg-hero { padding: 22px 20px; border-radius: 26px; color: #fff; margin-bottom: 12px;
   background: radial-gradient(120% 140% at 0% 0%, #6A4E98 0%, transparent 55%), radial-gradient(120% 140% at 100% 100%, #A8834F 0%, transparent 55%), #1E2420; }

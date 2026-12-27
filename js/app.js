@@ -5,7 +5,7 @@ import { prefs, db } from './lib/store.js';
 import { generateMonth, monthsAhead } from './lib/plan.js';
 import { I, $, $$, toast, refresh } from './ui.js';
 
-export const VERSION = '2.1.2';
+export const VERSION = '2.1.3';
 
 const ROUTES = {
   '': () => import('./modules/home.js'),

@@ -3,7 +3,7 @@ import { db, prefs } from '../lib/store.js';
 import { esc, isoDate, fmtDate } from '../lib/util.js';
 import { PHRASES, CATEGORIES } from '../lib/content.js';
 import { allArts } from '../lib/templates.js';
-import { I, artCard, sheet, $, $$, lazyThumbs, drawSpecThumb, statusLabel, toast } from '../ui.js';
+import { I, artCard, sheet, $, $$, lazyThumbs, drawSpecThumb, statusLabel } from '../ui.js';
 import { openSpec, projectList, projectStrip, docStrip, wireProjectThumbs } from './shared.js';
 import { weeklyArts, weekKey, frankieWeekly } from '../lib/weekly.js';
 
@@ -12,7 +12,18 @@ function greeting() {
   return h < 12 ? t('Bom dia') : h < 18 ? t('Boa tarde') : t('Boa noite');
 }
 
+// Lote novo ainda não visto: vale até tocar no aviso ou fechar o app (o Início pode ser redesenhado várias vezes)
+let newBatch = false;
+function checkNewBatch() {
+  try {
+    const wk = weekKey(); const last = localStorage.getItem('sk-ultima-semana');
+    if (last && last !== wk) newBatch = true;
+    localStorage.setItem('sk-ultima-semana', wk);
+  } catch { /* armazenamento indisponível */ }
+}
+
 export async function render(view) {
+  checkNewBatch();
   const p = prefs.get();
   const [projects, posts, docs] = await Promise.all([db.all('projects'), db.all('posts'), db.all('docs')]);
   const today = isoDate();
@@ -36,6 +47,7 @@ export async function render(view) {
     </div>
     <div class="row" style="margin-top:8px"><a class="btn sm ghost" href="#/agenda">${I.calendar}${t('Ver programação')}</a><a class="btn sm ghost" href="#/perfil/criar-tutorial">${I.help}${t('Como criar (vídeo)')}</a></div>
   </section>
+  ${newBatch ? `<button type="button" class="week-new" id="week-new"><span>${t('✨ 12 artes novas chegaram nesta semana!')}</span><span aria-hidden="true">↓</span></button>` : ''}
   <a class="vg-banner" href="#/rapido?f=story&th=mix&vg=1"><span class="vg-tag">✦ ${t('Novo')}</span><b>${t('Vanguarda')}</b><small>${t('Estilos que param o scroll: revista, aura, conversa, neo-brutal e mais')}</small><i>→</i></a>
 
   <div class="quick" style="margin-top:16px">
@@ -55,7 +67,7 @@ export async function render(view) {
     <div class="kpi"><b>${projects.length}</b><span>${t('projetos seus')}</span></div>
   </div>
 
-  <h2 class="h-section">${t('Novas desta semana')}<a href="#/biblioteca">${t('Mais')} →</a></h2>
+  <h2 class="h-section" id="novas">${t('Novas desta semana')}<a href="#/biblioteca">${t('Mais')} →</a></h2>
   <p class="xs muted" style="margin:-6px 0 8px">✦ ${t('Um lote novo de artes chega toda segunda-feira, automaticamente.')}</p>
   <div class="hscroll" id="weekly">${weeklyArts(12).map((a, i) => artCard(a, { title: i % 2 === 0 ? t('Vanguarda') : t('Clássico'), pill: i < 2 ? t('Novo') : '' })).join('')}</div>
 
@@ -69,12 +81,10 @@ export async function render(view) {
   <p class="xs muted" style="text-align:center;margin-top:32px">Karina Ximenes · Psicóloga — Pessoas • Histórias • Recomeços</p>`;
 
   wireProjectThumbs(view, projects.slice(0, 10));
-  // Aviso de lote novo (1x por semana) e frases inéditas do Frankie (IA) quando ligado
-  try {
-    const wk = weekKey();
-    if (localStorage.getItem('sk-ultima-semana') && localStorage.getItem('sk-ultima-semana') !== wk) setTimeout(() => toast(t('✨ 12 artes novas chegaram nesta semana!'), 4500), 1200);
-    localStorage.setItem('sk-ultima-semana', wk);
-  } catch { /* armazenamento indisponível */ }
+  // Aviso de lote novo: faixa dentro da página (não cobre nada); o toque leva às artes
+  const wn = $('#week-new', view);
+  if (wn) wn.onclick = () => { newBatch = false; wn.remove(); $('#novas', view).scrollIntoView({ behavior: 'smooth' }); };
+  // Frases inéditas do Frankie (IA) quando ligado
   import('./ai.js').then(async (ai) => {
     const ok = !!(await ai.aiEndpoint()) && !!prefs.get().aiCode;
     const extra = await frankieWeekly(ai.callAI, ok);

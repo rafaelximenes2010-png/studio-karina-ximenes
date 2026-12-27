@@ -253,6 +253,14 @@ await step('Semana a partir da escrita livre; backup; Perfil organizado', async 
   await page.waitForTimeout(500); const st = await page.locator('.backup-status b').innerText();
   return `${info} · ${label}; backup ${Math.round(fs.statSync(f).size / 1024)} KB (${j.posts.length} publicações) · "${st}"`;
 });
+await step('Início: Frankie e aviso da semana não cobrem o conteúdo', async () => {
+  await page.evaluate(() => localStorage.setItem('sk-ultima-semana', '2026-W01')); await go('#/perfil'); await go('#/'); await page.waitForSelector('#week-new');
+  const r = await page.evaluate(() => { const b = (s) => document.querySelector(s).getBoundingClientRect(); return { fab: b('#frank-fab').bottom, bar: b('.topbar').bottom, inBar: !!document.querySelector('.topbar #frank-fab'), pos: getComputedStyle(document.querySelector('#week-new')).position }; });
+  if (!r.inBar || r.fab > r.bar || r.pos !== 'static') throw new Error('sobreposição: ' + JSON.stringify(r));
+  await page.click('#week-new'); await page.waitForTimeout(900);
+  if (await page.locator('#week-new').count()) throw new Error('aviso não saiu após o toque');
+  return 'Frankie no topo; aviso dentro da página';
+});
 await step('Frankie: modo assistido e minhas reflexões', async () => {
   await page.click('#frank-fab'); await page.waitForSelector('.frank-head'); await shot('15-frankie');
   await page.click('[data-task=titulos]'); await page.fill('#in', 'sentido da vida'); await page.click('#go'); await page.waitForSelector('#res');
